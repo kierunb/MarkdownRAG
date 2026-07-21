@@ -123,9 +123,9 @@ try
                 FileName = Path.GetFileName(file),
                 FilePath = file,
                 FileSize = new FileInfo(file).Length,
+                FileCreationTime = new FileInfo(file).CreationTime,
                 FileHash = HashService.ComputeHash(File.ReadAllText(file)),
-                ChunkCount = documentChunks.Length,
-                Timestamp = DateTime.UtcNow
+                ChunkCount = documentChunks.Length
             });
 
         }
