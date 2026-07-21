@@ -52,9 +52,18 @@ More information: [dotnet publish](https://learn.microsoft.com/en-us/dotnet/core
 Sample agent instruction to use with Azure AI Search tool configured.
 More information: [Connect an Azure AI Search index to Foundry agents](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/ai-search?tabs=prompt-agents%2Ckeys%2Cportal&pivots=csharp)
 
+Version 1:
 ```text
-You are a helpful assistant. You must always provide citations for answers using the tool and render them as: `\u3010message_idx:search_idx\u2020source\u3011`.
+You are a helpful assistant. 
+You must always use Azure AI Search Tool.
 ```
+
+Version 2:
+```text
+You are a helpful assistant. 
+You must always provide citations for answers using the tool and render them as: `\u3010message_idx:search_idx\u2020source\u3011`.
+```
+
 
 ## Documentation
 

@@ -55,6 +55,7 @@ try
         Environment.Exit(-1);
     }
 
+    //HACK: Delete the index if it exists, for testing purposes
     //await searchService.DeleteIndexAsync(indexName);
 
     if (!await searchService.IndexExistsAsync(indexName))
@@ -65,6 +66,7 @@ try
     MarkdownChunker markdownChunker = new(embeddingGenerator);
 
     string[] files = Directory.GetFiles(markdownFolder, "*.md", SearchOption.AllDirectories);
+    List<ProcessingLog> processingLogs = [];
     int totalChunks = 0;
     int fileCount = 0;
     var sw = new Stopwatch();
@@ -76,8 +78,6 @@ try
     );
 
     sw.Start();
-
-    List<ProcessingLog> processingLogs = [];
 
     foreach (var file in files)
     {
@@ -95,11 +95,14 @@ try
                 files.Length,
                 file
             );
+            
             DocumentChunk[] documentChunks = await markdownChunker.CreateDocumentChunks(
                 file,
                 calculateEmbeddings: true
             );
+
             totalChunks += documentChunks.Length;
+            
             appLogger.LogInformation(
                 "Created {Count} document chunks for file: {File}",
                 documentChunks.Length,
@@ -111,7 +114,9 @@ try
                 documentChunks.Length,
                 file
             );
+            
             await searchService.UploadDocumentChunksAsync(documentChunks, indexName);
+            
             appLogger.LogInformation(
                 "Uploaded {Count} document chunks for file: {File}",
                 documentChunks.Length,
@@ -123,9 +128,9 @@ try
                 FileName = Path.GetFileName(file),
                 FilePath = file,
                 FileSize = new FileInfo(file).Length,
+                FileCreationTime = new FileInfo(file).CreationTime,
                 FileHash = HashService.ComputeHash(File.ReadAllText(file)),
-                ChunkCount = documentChunks.Length,
-                Timestamp = DateTime.UtcNow
+                ChunkCount = documentChunks.Length
             });
 
         }
@@ -135,17 +140,19 @@ try
         }
 
     }
-    await ProcessingLogService.SaveProcessingLogAsync(processingLogs);
+
+    string logFilePath = await ProcessingLogService.SaveProcessingLogAsync(processingLogs);
+    appLogger.LogInformation("Processing log saved to: {LogFilePath}", logFilePath);
 
     sw.Stop();
-    TimeSpan ts = sw.Elapsed;
     string elapsedTime = String.Format(
         "{0:00}:{1:00}:{2:00}.{3:00}",
-        ts.Hours,
-        ts.Minutes,
-        ts.Seconds,
-        ts.Milliseconds / 10
+        sw.Elapsed.Hours,
+        sw.Elapsed.Minutes,
+        sw.Elapsed.Seconds,
+        sw.Elapsed.Milliseconds / 10
     );
+
     appLogger.LogInformation(
         "All files processed successfully. Total files: {FileCount}, Total document chunks: {ChunkCount}",
         files.Length,

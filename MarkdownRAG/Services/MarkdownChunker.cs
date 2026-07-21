@@ -44,13 +44,13 @@ public class MarkdownChunker(IEmbeddingGenerator<string, Embedding<float>> embed
             documentChunks.Add(
                 new DocumentChunk
                 {
-                    DocumentId = Guid.NewGuid().ToString(),
-                    Title = Path.GetFileName(filePath),
-                    Url = $"https://www.{Path.GetFileName(filePath)}.com", //TODO: Replace with actual URL if available
-                    CreatedAt = new FileInfo(filePath).CreationTime,
-                    Category = category,
-                    Token = chunks[i],
-                    Embedding = calculateEmbeddings ? embeddingsList[i].Vector : null,
+                    chunk_id = Guid.NewGuid().ToString(),
+                    chunk = chunks[i],
+                    title = Path.GetFileName(filePath),
+                    url = $"https://www.{Path.GetFileName(filePath)}.com", //TODO: Replace with actual URL if available
+                    createdAt = new FileInfo(filePath).CreationTime,
+                    category = category,
+                    text_vector = calculateEmbeddings ? embeddingsList[i].Vector : null,
                 }
             );
         }

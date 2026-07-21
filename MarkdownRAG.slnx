@@ -3,5 +3,6 @@
     <File Path="dev-notes.md" />
     <File Path="readme.md" />
   </Folder>
+  <Project Path="FoundryAgentClient/FoundryAgentClient.csproj" Id="6697cdaa-27d7-4f4f-95c9-e929a7153fd5" />
   <Project Path="MarkdownRAG/MarkdownRAG.csproj" />
 </Solution>
