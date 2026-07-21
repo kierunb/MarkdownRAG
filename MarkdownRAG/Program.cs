@@ -1,16 +1,19 @@
-﻿using System.Diagnostics;
-using MarkdownRAG.Models;
+﻿using MarkdownRAG.Models;
 using MarkdownRAG.Services;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 #region Host Configuration (DI, Logging, Configuration)
 
 var builder = Host.CreateApplicationBuilder(args);
+
 builder.Configuration.AddUserSecrets<Program>();
+builder.Logging.AddFile(o => o.RootPath = builder.Environment.ContentRootPath);
+
 builder.Services.AddSingleton<AzureAiSearchService>();
 builder.Services.AddSingleton<AzureFoundryService>();
 
@@ -73,6 +76,9 @@ try
     );
 
     sw.Start();
+
+    List<ProcessingLog> processingLogs = [];
+
     foreach (var file in files)
     {
         try
@@ -111,12 +117,25 @@ try
                 documentChunks.Length,
                 file
             );
+
+            processingLogs.Add(new ProcessingLog
+            {
+                FileName = Path.GetFileName(file),
+                FilePath = file,
+                FileSize = new FileInfo(file).Length,
+                FileHash = HashService.ComputeHash(File.ReadAllText(file)),
+                ChunkCount = documentChunks.Length,
+                Timestamp = DateTime.UtcNow
+            });
+
         }
         catch (Exception ex)
         {
             appLogger.LogError(ex, "Error processing file: {File}", file);
         }
+
     }
+    await ProcessingLogService.SaveProcessingLogAsync(processingLogs);
 
     sw.Stop();
     TimeSpan ts = sw.Elapsed;
