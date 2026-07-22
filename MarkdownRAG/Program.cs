@@ -64,12 +64,15 @@ try
         appLogger.LogInformation("Index '{IndexName}' already exists.", indexName);
 
     MarkdownChunker markdownChunker = new(embeddingGenerator);
+    List<ProcessingLog> processingLogs = [];
 
     string[] files = Directory.GetFiles(markdownFolder, "*.md", SearchOption.AllDirectories);
-    List<ProcessingLog> processingLogs = [];
+    
     int totalChunks = 0;
     int fileCount = 0;
-    var sw = new Stopwatch();
+    int successfulProcessingCount = 0;
+    int failedProcessingCount = 0;
+    int skippedProcessingCount = 0;
 
     appLogger.LogInformation(
         "Found {Count} markdown files in folder: {Folder}",
@@ -77,12 +80,26 @@ try
         markdownFolder
     );
 
+    var sw = new Stopwatch();
     sw.Start();
 
     foreach (var file in files)
     {
         try
         {
+            FileInfo fileInfo = new(file);
+
+            if (fileInfo.Length == 0)
+            {
+                skippedProcessingCount++;
+                appLogger.LogInformation(
+                    "Skipping empty file: {File}",
+                    file
+                );
+
+                continue;
+            }
+
             // TODO: if newer file exists, skip processing or delete the existing index entry for this file and reprocess it
             await searchService.DeleteDocumentsForFileNameAsync(
                 fileName: Path.GetFileName(file),
@@ -123,12 +140,14 @@ try
                 file
             );
 
+            successfulProcessingCount++;
+
             processingLogs.Add(new ProcessingLog
             {
                 FileName = Path.GetFileName(file),
                 FilePath = file,
-                FileSize = new FileInfo(file).Length,
-                FileCreationTime = new FileInfo(file).CreationTime,
+                FileSize = fileInfo.Length,
+                FileCreationTime = fileInfo.CreationTime,
                 FileHash = HashService.ComputeHash(File.ReadAllText(file)),
                 ChunkCount = documentChunks.Length
             });
@@ -136,6 +155,7 @@ try
         }
         catch (Exception ex)
         {
+            failedProcessingCount++;
             appLogger.LogError(ex, "Error processing file: {File}", file);
         }
 
@@ -154,9 +174,17 @@ try
     );
 
     appLogger.LogInformation(
-        "All files processed successfully. Total files: {FileCount}, Total document chunks: {ChunkCount}",
+        @"All files processed successfully. 
+Total files: {FileCount}, 
+Total document chunks: {ChunkCount}, 
+Successful: {SuccessfulCount}, 
+Failed: {FailedCount}, 
+Skipped: {SkippedCount}",
         files.Length,
-        totalChunks
+        totalChunks,
+        successfulProcessingCount,
+        failedProcessingCount,
+        skippedProcessingCount
     );
     appLogger.LogInformation("Total processing time: {ElapsedTime}", elapsedTime);
 

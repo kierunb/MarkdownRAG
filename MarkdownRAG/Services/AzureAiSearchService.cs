@@ -52,35 +52,35 @@ public class AzureAiSearchService
         {
             Fields =
             {
-                new SearchableField(nameof(DocumentChunk.chunk_id))
+                new SearchableField(nameof(DocumentChunk.ChunkId))
                 {
                     IsKey = true,
                     IsFilterable = true,
                 },
-                new SearchableField(nameof(DocumentChunk.chunk)),
-                new SearchableField(nameof(DocumentChunk.title))
+                new SearchableField(nameof(DocumentChunk.Chunk)),
+                new SearchableField(nameof(DocumentChunk.Title))
                 {
                     IsFilterable = true,
                     IsSortable = true,
                 },
-                new SearchableField(nameof(DocumentChunk.url))
+                new SearchableField(nameof(DocumentChunk.Url))
                 {
                     IsFilterable = true,
                     IsSortable = true,
                 },
-                new SimpleField(nameof(DocumentChunk.createdAt), SearchFieldDataType.DateTimeOffset)
+                new SimpleField(nameof(DocumentChunk.CreatedAt), SearchFieldDataType.DateTimeOffset)
                 {
                     IsFilterable = true,
                     IsSortable = true,
                 },
-                new SimpleField(nameof(DocumentChunk.category), SearchFieldDataType.String)
+                new SimpleField(nameof(DocumentChunk.Category), SearchFieldDataType.String)
                 {
                     IsFilterable = true,
                     IsSortable = true,
                 },
 
                 new VectorSearchField(
-                    nameof(DocumentChunk.text_vector),
+                    nameof(DocumentChunk.TextVector),
                     modelDimensions,
                     vectorSearchProfileName
                 ),
@@ -158,7 +158,7 @@ public class AzureAiSearchService
             "*",
             new SearchOptions
             {
-                Filter = $"{nameof(DocumentChunk.title)} eq '{fileName}'",
+                Filter = $"{nameof(DocumentChunk.Title)} eq '{fileName}'",
                 Size = 1000, // Adjust the size as needed, limit up to 1000 per batch or 16 MB
             }
         );
@@ -170,7 +170,7 @@ public class AzureAiSearchService
             .ToList()
             .ForEach(result =>
             {
-                documentKeysToDelete.Add(result.Document.chunk_id);
+                documentKeysToDelete.Add(result.Document.ChunkId);
             });
 
         if (documentKeysToDelete.Count == 0)
@@ -184,7 +184,7 @@ public class AzureAiSearchService
         }
 
         var batch = IndexDocumentsBatch.Delete(
-            nameof(DocumentChunk.chunk_id),
+            nameof(DocumentChunk.ChunkId),
             documentKeysToDelete
         );
         IndexDocumentsResult result = await searchClient.IndexDocumentsAsync(batch);
