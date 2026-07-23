@@ -2,14 +2,13 @@
 
 public record DocumentChunk
 {
-    public required string chunk_id { get; init; }
-
-    public required string chunk { get; init; }
-    public required string title { get; init; } // needed to get citation title and URL, retrieved by the agent
-    public required string url { get; init; } // needed to get citation title and URL, retrieved by the agent
-    public required string category { get; init; }
-    public required DateTime createdAt { get; init; }
-    public required ReadOnlyMemory<float> text_vector { get; init; }
+    public required string ChunkId { get; init; }
+    public required string Chunk { get; init; }
+    public required string Title { get; init; } // needed to get citation title and URL, retrieved by the agent
+    public required string Url { get; init; } // needed to get citation title and URL, retrieved by the agent
+    public required string Category { get; init; }
+    public required DateTime CreatedAt { get; init; }
+    public required ReadOnlyMemory<float> TextVector { get; init; }
 
     //public Dictionary<string, string> CustomMetadata { get; init; } = [];
 }
