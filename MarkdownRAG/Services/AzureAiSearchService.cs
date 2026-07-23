@@ -56,6 +56,8 @@ public class AzureAiSearchService
         string vectorSearchProfileName = "vector-profile";
         string vectorSearchHnswConfig = "hsnw-vector-config";
         string vectorizerName = "text-embedding-3-large";
+        string semanticSearchConfig = "semantic-config";
+
 
         SearchIndex searchIndex = new(indexName)
         {
@@ -99,7 +101,7 @@ public class AzureAiSearchService
                 Profiles =
                 {
                     new VectorSearchProfile(vectorSearchProfileName, vectorSearchHnswConfig)
-                    { 
+                    {
                         VectorizerName = vectorizerName
                     },
                 },
@@ -117,6 +119,21 @@ public class AzureAiSearchService
                         }
                     }
                 }
+            },
+            SemanticSearch = new()
+            {
+                Configurations =
+                        {
+                           new SemanticConfiguration(semanticSearchConfig, new()
+                           {
+                                TitleField = new SemanticField(nameof(DocumentChunk.Title)),
+                                ContentFields =
+                                {
+                                    new SemanticField(nameof(DocumentChunk.Chunk))
+                                },
+                           })
+
+                    },
             },
         };
 
