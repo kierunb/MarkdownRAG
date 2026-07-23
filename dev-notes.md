@@ -14,6 +14,15 @@
 
 ## Configuration and Deployment
 
+### Prerequisities
+
+- Azure Foundry Project
+    - `Text Embedding 3 Large` model must be enabled in the Foundry project.
+- Azure AI Search instance
+
+
+Vectorizer enabled for a vector field is required for Foundry Agent to use vector or vector-hybrid search.
+
 ### Application Configuration
 
 Application can be configured via environment variables or `appsettings.json` file, environment variables take precedence over `appsettings.json` file.
@@ -42,6 +51,7 @@ dotnet user-secrets set "AzureFoundry:ApiKey" ""
 ```bash
 
 dotnet publish -c Release
+dotnet publish -c Release -o <target-folder>
 
 ```
 
@@ -90,6 +100,7 @@ For **text-embedding-3-large** model, a practical chunk size is usually:
 
 - [Azure Search .NET samples](https://github.com/Azure-Samples/azure-search-dotnet-samples/tree/main)
 - [Vector Search sample](https://github.com/Azure/azure-sdk-for-net/blob/main/sdk/search/Azure.Search.Documents/samples/Sample07_VectorSearch.md)
+- [Vector Search Using Vectorizable Text Query](https://github.com/Azure/azure-sdk-for-net/blob/main/sdk/search/Azure.Search.Documents/samples/Sample07_VectorSearch_UsingVectorizableTextQuery.md#vector-search-using-vectorizable-text-query)
 
 ### Other
 

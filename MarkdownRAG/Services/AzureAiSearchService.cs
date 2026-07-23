@@ -38,6 +38,14 @@ public class AzureAiSearchService
     public async Task CreateOrUpdateVectorIndexAsync(string indexName)
     {
         ArgumentNullException.ThrowIfNullOrEmpty(
+            _config["AzureFoundry:Endpoint"],
+            "Azure Foundry endpoint 'AzureFoundry:Endpoint' is not configured."
+        );
+        ArgumentNullException.ThrowIfNullOrEmpty(
+            _config["AzureFoundry:ApiKey"],
+            "Azure Foundry API key 'AzureFoundry:ApiKey' is not configured."
+        );
+        ArgumentNullException.ThrowIfNullOrEmpty(
             _config["AzureFoundry:EmbeddingModelDimension"],
             "Azure Foundry embedding model dimension 'AzureFoundry:EmbeddingModelDimension' is not configured."
         );
@@ -47,6 +55,7 @@ public class AzureAiSearchService
         int modelDimensions = _config.GetValue<int>("AzureFoundry:EmbeddingModelDimension");
         string vectorSearchProfileName = "vector-profile";
         string vectorSearchHnswConfig = "hsnw-vector-config";
+        string vectorizerName = "text-embedding-3-large";
 
         SearchIndex searchIndex = new(indexName)
         {
@@ -89,9 +98,25 @@ public class AzureAiSearchService
             {
                 Profiles =
                 {
-                    new VectorSearchProfile(vectorSearchProfileName, vectorSearchHnswConfig),
+                    new VectorSearchProfile(vectorSearchProfileName, vectorSearchHnswConfig)
+                    { 
+                        VectorizerName = vectorizerName
+                    },
                 },
                 Algorithms = { new HnswAlgorithmConfiguration(vectorSearchHnswConfig) },
+                Vectorizers =
+                {
+                    new AzureOpenAIVectorizer(vectorizerName)
+                    {
+                        Parameters  = new AzureOpenAIVectorizerParameters()
+                        {
+                            ResourceUri = new Uri(_config["AzureFoundry:Endpoint"]!),
+                            ApiKey = _config["AzureFoundry:ApiKey"]!,
+                            DeploymentName = _config["AzureFoundry:EmbeddingModel"]!,
+                            ModelName = AzureOpenAIModelName.TextEmbedding3Large
+                        }
+                    }
+                }
             },
         };
 
