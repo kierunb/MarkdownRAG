@@ -8,6 +8,7 @@
 - Azure AI Search
     - [Azure AI Search overview](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search)
     - [Azure AI Search vector search](https://learn.microsoft.com/en-us/azure/search/vector-search-overview)
+    - [Semantic ranking in Azure AI Search](https://learn.microsoft.com/en-us/azure/search/semantic-search-overview)
 - .NET 10 SDK
     - [Download .NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
     - [.NET Generic Host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)
@@ -52,6 +53,7 @@ dotnet user-secrets set "AzureFoundry:ApiKey" ""
 
 dotnet publish -c Release
 dotnet publish -c Release -o <target-folder>
+dotnet publish -c Release --self-contained
 
 ```
 

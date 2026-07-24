@@ -67,7 +67,7 @@ try
     List<ProcessingLog> processingLogs = [];
 
     string[] files = Directory.GetFiles(markdownFolder, "*.md", SearchOption.AllDirectories);
-    
+
     int totalChunks = 0;
     int fileCount = 0;
     int successfulProcessingCount = 0;
@@ -112,14 +112,14 @@ try
                 files.Length,
                 file
             );
-            
+
             DocumentChunk[] documentChunks = await markdownChunker.CreateDocumentChunks(
                 file,
                 calculateEmbeddings: true
             );
 
             totalChunks += documentChunks.Length;
-            
+
             appLogger.LogInformation(
                 "Created {Count} document chunks for file: {File}",
                 documentChunks.Length,
@@ -131,9 +131,9 @@ try
                 documentChunks.Length,
                 file
             );
-            
+
             await searchService.UploadDocumentChunksAsync(documentChunks, indexName);
-            
+
             appLogger.LogInformation(
                 "Uploaded {Count} document chunks for file: {File}",
                 documentChunks.Length,
